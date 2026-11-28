@@ -16,6 +16,7 @@ sync cert-manager trust-manager prometheus-operator-crds linkerd-crds linkerd-cn
 
 say "Ola 1: namespaces, cuotas, malla, bóveda y políticas"
 sync namespaces priority-classes quotas mesh-certificates
+sync readonly-agent-rbac-kind   # la cuenta de solo lectura de los agentes (U01-T17)
 sync metrics-server
 k get configmap linkerd-identity-trust-roots -n linkerd >/dev/null || fail "falta linkerd-identity-trust-roots: no sigas con la malla"
 sync linkerd-control-plane
