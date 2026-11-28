@@ -8,9 +8,10 @@ Todo el proceso para levantar Vectra Risk en otra máquina, desde un fork del re
 
 | Paso | Archivo | Qué hace | Quién |
 |---|---|---|---|
+| 0a | [`00-instalar-prerrequisitos.md`](00-instalar-prerrequisitos.md) | Instala Docker, kind, kubectl, la CLI de Argo CD, uv y gh, con versiones y sumas comprobadas | Persona, con órdenes |
 | 0 | [`00-comprobar-maquina.sh`](00-comprobar-maquina.sh) | Comprueba requisitos: Docker, memoria, disco, puertos, límites, herramientas. Solo lectura | Guion |
 | 1 | [`01-preparar-fork.sh`](01-preparar-fork.sh) | Apunta `gh` y Argo CD al fork, regenera las aplicaciones y las sube | Guion |
-| 2 | [`02-herramientas.sh`](02-herramientas.sh) | Descarga las herramientas y charts fijados y corre las pruebas sin clúster | Guion |
+| 2 | [`02-herramientas.sh`](02-herramientas.sh) | Descarga las herramientas y charts fijados y corre las pruebas sin clúster (unos 8 min) | Guion |
 | 3 | [`03-crear-cluster.sh`](03-crear-cluster.sh) | Llave de etcd, clúster de 3 nodos y Calico | Guion |
 | 4 | [`04-importar-registro.sh`](04-importar-registro.sh) | Crea el registro local con las imágenes del archivo, y `cloud-provider-kind` | Guion |
 | 5 | [`05-instalar-argocd.sh`](05-instalar-argocd.sh) | Argo CD, sesión, proyecto y aplicación raíz | Guion |
@@ -18,6 +19,9 @@ Todo el proceso para levantar Vectra Risk en otra máquina, desde un fork del re
 | 7 | [`07-aplicacion.md`](07-aplicacion.md) | Despliega las unidades, la política y el modelo, y prueba el flujo base | Persona, con órdenes |
 | 8 | [`08-usuarios.md`](08-usuarios.md) | Credenciales nuevas de los diez usuarios y cómo registrarlas | Persona |
 | 9 | [`09-verificar.sh`](09-verificar.sh) | Comprueba nodos, pods, Argo CD, secretos y gateway. Solo lectura | Guion |
+| 10 | [`10-tras-reiniciar.sh`](10-tras-reiniciar.sh) | Recupera el clúster después de reiniciar o encender la máquina. Con `--solo-mirar`, solo informa | Guion |
+| — | [`entorno.sh`](entorno.sh) | Se carga (`source`) para tener `vv`, `humo` y `vectra-verification` en el paso 7 y en las demos | Guion |
+| — | [`desinstalar.sh`](desinstalar.sh) | Borra el clúster y, si se pide, el registro. Pide confirmación | Guion |
 | — | [`exportar-registro.sh`](exportar-registro.sh) | **Para el dueño del proyecto:** genera el archivo del registro | Guion |
 
 Los guiones se ejecutan desde la raíz del clon, por ejemplo `bash instalacion/03-crear-cluster.sh`. Comparten [`lib.sh`](lib.sh), que define la función `sync` de Argo CD y el contexto `kind-vectra`.
@@ -40,7 +44,7 @@ Los guiones se ejecutan desde la raíz del clon, por ejemplo `bash instalacion/0
 | Disco | Unos **70 GB libres** |
 | Red | Internet durante la instalación |
 | Puertos | **443** y **5001** libres |
-| Herramientas que instalas tú | `kind` v0.33.0, `kubectl` 1.36 a 1.38, la CLI de Argo CD, `uv`, `git`, `curl`, `openssl`, `python3` 3.12 o superior, `gh` con sesión iniciada. Opcionales: `sonobuoy`, `qrencode`, `certutil` |
+| Herramientas que instalas tú | `kind` v0.33.0, `kubectl` v1.37.0, la CLI de Argo CD v3.5.6, `uv`, `make`, `git`, `curl`, `openssl`, `python3` 3.12 o superior, `gh` con sesión iniciada, `qrencode` y `certutil`. Opcional: `sonobuoy`. Todo en [`00-instalar-prerrequisitos.md`](00-instalar-prerrequisitos.md) |
 | Cuentas | Una cuenta de GitHub. Para las demos, commits firmados (los pide `promotion-tool`) |
 
 Los límites de `inotify`, de forma persistente (sin ellos, la malla falla en los nodos):
@@ -53,6 +57,8 @@ sudo sysctl --system
 ## El recorrido
 
 ```bash
+# Prerrequisitos: 00-instalar-prerrequisitos.md (una vez)
+
 # Fork y clon
 gh repo fork jjlloobb/topicos-especiales-credito-de-vivienda --clone
 cd topicos-especiales-credito-de-vivienda
@@ -66,6 +72,9 @@ bash instalacion/05-instalar-argocd.sh
 bash instalacion/06-plataforma.sh
 # 07-aplicacion.md y 08-usuarios.md: a mano, con las órdenes que traen
 bash instalacion/09-verificar.sh
+
+# Cada vez que reinicies o enciendas la máquina
+bash instalacion/10-tras-reiniciar.sh
 ```
 
 Después de cada guion, lee el último mensaje: dice si terminó bien y cuál es el siguiente paso.
@@ -86,6 +95,21 @@ Empieza **sin datos**: sin casos, sin decisiones, sin historial de métricas y c
 - **Los pull request van a tu fork.** Sin `gh repo set-default`, `gh pr create` en un fork abre los PR contra el repositorio original. El paso 1 lo configura en el clon principal; el clon de promoción del paso 7 también lo necesita.
 - **Las reglas de revisión no se heredan.** El original exige aprobación y siete comprobaciones de CI; en tu fork decides tú. GitHub Actions viene desactivado en un fork.
 
+## Usar lo instalado
+
+| Qué | Cómo | Usuario |
+|---|---|---|
+| **La consola** | `https://vectra.localtest.me` (requiere la línea de `/etc/hosts` y el certificado del paso 7.5) | Los del paso 8 |
+| **Argo CD** | `kubectl --context kind-vectra port-forward -n argocd svc/argo-cd-argocd-server 8080:443` y abre `https://localhost:8080` | `admin`; la contraseña: `kubectl --context kind-vectra -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' \| base64 -d` |
+| **Grafana** | `kubectl --context kind-vectra port-forward -n vectra-observability svc/kube-prometheus-stack-grafana 13000:80` y abre `http://localhost:13000` | Usuario y contraseña en el `Secret` `grafana-admin` de `vectra-observability` (claves `admin-user` y `admin-password`). Por el gateway no se puede entrar en kind |
+| **Órdenes de consulta** | [`vectra-risk/docs/comandos-kubectl.md`](../vectra-risk/docs/comandos-kubectl.md) | — |
+
+## Detener, reiniciar y borrar
+
+- **Liberar memoria sin perder nada:** `docker stop vectra-worker vectra-worker2 vectra-control-plane`. Para volver: `docker start vectra-control-plane vectra-worker vectra-worker2` y luego `10-tras-reiniciar.sh`.
+- **Tras reiniciar o encender la máquina:** `10-tras-reiniciar.sh`. Los pods con malla suelen quedar en `Unknown` y la bóveda pierde lo sembrado; el guion lo recupera con las mismas credenciales. La dirección del gateway puede cambiar: si cambia, el guion imprime la línea nueva para `/etc/hosts`.
+- **Borrar todo:** `desinstalar.sh` (o `desinstalar.sh --conservar-registro` para no tener que volver a importar las imágenes). Se pierden los datos, las métricas y las credenciales.
+
 ## Problemas conocidos
 
 | Síntoma | Causa probable | Qué hacer |
@@ -97,6 +121,8 @@ Empieza **sin datos**: sin casos, sin decisiones, sin historial de métricas y c
 | El primer `sync keycloak` termina `Failed` | El HPA aún no encuentra el StatefulSet | Repítelo |
 | Tras reiniciar la máquina, pods en `Unknown` | Comportamiento conocido de kind con la malla | `install.md`, «Tras reiniciar la máquina» |
 | `gh pr create` propone el repositorio original | Falta `gh repo set-default` | Paso 1 |
+| Descargas de imágenes que fallan con `toomanyrequests` | Límite de descargas anónimas de Docker Hub | Espera unas horas, o inicia sesión con `docker login` y repite el paso que falló |
+| El webhook de Kyverno rechaza cambios justo después de arrancar | Kyverno aún no está listo | Espera un minuto y repite; `10-tras-reiniciar.sh` ya lo espera |
 
 ## Qué se probó
 
@@ -110,6 +136,10 @@ El 28 de noviembre de 2026, en la máquina del dueño del proyecto (que ya tiene
 | `00-comprobar-maquina.sh` | En la máquina del dueño | Marca como «FALTA» el puerto 443, el 5001, el clúster y el registro ya existentes, y avisa del Docker de snap y de un `kubectl` 1.35 |
 | `09-verificar.sh` | Contra el clúster del dueño | 3 nodos, 93 pods, 56 aplicaciones, 71 `ExternalSecret` sincronizados, 0 con sincronización automática, el gateway responde: «Todo como se espera» |
 | `03-crear-cluster.sh` | Con el clúster ya creado | Se niega a tocarlo |
+| `00-instalar-prerrequisitos.md` | Las descargas de kind, kubectl y la CLI de Argo CD, en una carpeta temporal | Las tres sumas correctas; dan v0.33.0, v1.37.0 y v3.5.6 |
+| `02-herramientas.sh` | `make -C platform check`, la parte que corre las pruebas | Pasa: 1 122 pruebas de plataforma y todas las de políticas, en 7,5 min |
+| `entorno.sh` | Cargado desde `vectra-risk/`, y `humo modelos` a través de él | Abre la bóveda, toma la imagen por digest y responde con los dos modelos. Desde otra carpeta, se niega |
+| `10-tras-reiniciar.sh` | `--solo-mirar` y modo completo, contra el clúster sano del dueño | Informa bien; en modo completo no toca la malla ni los pods, la siembra conserva todo y termina «Todo como se espera» en 48 s. Las ramas de recuperación (recrear la malla y los pods en `Unknown`, realinear secretos) son las órdenes del arranque en frío del 27 de noviembre, pero no se ejercitaron con el guion |
 | Todos | `shellcheck -x` y `bash -n` | Sin avisos |
 
-**No se ejecutaron:** `02-herramientas.sh`, `03-crear-cluster.sh` (creando de verdad), `05-instalar-argocd.sh` y `06-plataforma.sh` necesitan una máquina sin clúster. Sus órdenes son las de `install.md`, que se ejecutaron por separado entre el 14 y el 19 de noviembre de 2026. Los pasos 7 y 8 son de una persona y siguen las guías de cada unidad.
+**No se ejecutaron:** `03-crear-cluster.sh` (creando de verdad), `05-instalar-argocd.sh`, `06-plataforma.sh` y `desinstalar.sh` necesitan una máquina sin clúster o destruirían el del dueño. De `02-herramientas.sh` se ejecutó la parte de pruebas, no las descargas. Sus órdenes son las de `install.md`, que se ejecutaron por separado entre el 14 y el 19 de noviembre de 2026. Los pasos 7 y 8 son de una persona y siguen las guías de cada unidad.
