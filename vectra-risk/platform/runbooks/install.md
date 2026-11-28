@@ -104,6 +104,7 @@ sync cert-manager trust-manager prometheus-operator-crds linkerd-crds linkerd-cn
      external-secrets-rbac external-secrets-rbac-kind external-secrets kyverno envoy-gateway kserve-crd kserve vault
 # Wave 1
 sync namespaces priority-classes quotas mesh-certificates
+sync readonly-agent-rbac-kind                                  # solo kind: la cuenta de solo lectura de los agentes (U01-T17)
 sync metrics-server                                            # solo kind; lo necesitan los HPA
 kubectl get configmap linkerd-identity-trust-roots -n linkerd   # debe existir antes del plano de control
 sync linkerd-control-plane
