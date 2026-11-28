@@ -316,7 +316,7 @@ Un Python de Anaconda trae su propio paquete de autoridades y no lee el del sist
 
 **Lo que no garantizo.** La instalación nunca se hizo de una vez en una máquina limpia, y las demos toman dos días de calendario.
 
-**Instalarlo en otra máquina, desde un fork.** [`instalar-en-maquina-limpia.md`](vectra-risk/docs/instalar-en-maquina-limpia.md) ordena estos pasos para otra persona: el fork y su dirección en Argo CD, la importación del registro de imágenes (las propias no están en un registro público y sus digest no se reproducen al reconstruirlas) y lo que cambia en usuarios y demos.
+**Instalarlo en otra máquina, desde un fork.** La carpeta [`instalacion/`](instalacion/) tiene el proceso completo, con un guion por paso, para otra persona: el fork y su dirección en Argo CD, la importación del registro de imágenes (las propias no están en un registro público y sus digest no se reproducen al reconstruirlas) y lo que cambia en usuarios y demos.
 
 **Glosarios.** [`glosario-negocio.md`](vectra-risk/docs/glosario-negocio.md) y [`glosario-tecnologia.md`](vectra-risk/docs/glosario-tecnologia.md).
 
