@@ -71,7 +71,7 @@ Cada servicio tiene un `Deployment` con dos réplicas y un `Service`. El puerto 
 | `bias-monitoring-job` | `CronJob`, minutos 2, 17, 32 y 47 de cada hora | Mide la disparidad de aprobación entre grupos; si supera el límite, ordena congelar el modelo | **F**: un modelo sesgado deja de recomendar sin esperar a una persona. Es la demo D2 |
 | `registry-aggregator` | `CronJob`, cada 5 minutos | Cuenta las recomendaciones y decisiones del registro en tablas de totales, por lotes y sin contar dos veces | **F** y **G**: da los conteos sobre los que se calculan el sesgo y las métricas |
 | `case-migration`, `governance-migration`, `registry-migration` | `Job`, una vez por despliegue | Crean o actualizan el esquema de cada base antes de que arranque el servicio | **H**: los cambios de esquema se despliegan de forma ordenada |
-| `rt5-demo-20261121-0104` | `Job` terminado | Resto de una prueba de la verificación del 21 de noviembre | Ninguna capacidad: es un residuo |
+| `rt5-demo-20261121-0104` | `Job` terminado | El intento de escritura en el core de la demo D3, del 21 de noviembre: la malla lo negó con 403 | **H**: es la evidencia de que el sistema no escribe en el core (ver [`demos.md`](demos.md)) |
 
 ## 4. Modelo: `vectra-serving`
 
