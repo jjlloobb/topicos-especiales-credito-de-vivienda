@@ -25,7 +25,12 @@ else
   no "Docker no responde (¿instalado? ¿tu usuario está en el grupo docker?)"
 fi
 
-say "Memoria y disco"
+say "CPU, memoria y disco"
+cpus=$(nproc)
+# Cada nodo de kind ve todos los hilos de la máquina, y los pods de cada nodo de trabajo piden unos 4,7 núcleos.
+if [ "$cpus" -ge 8 ]; then ok "CPU: $cpus hilos"
+elif [ "$cpus" -ge 6 ]; then warn "CPU: $cpus hilos (funciona justo; se recomiendan 8)"
+else no "CPU: $cpus hilos: hacen falta al menos 6 (los nodos de trabajo piden unos 4,7 núcleos cada uno)"; fi
 mem=$(awk '/MemTotal/{printf "%d", $2/1048576}' /proc/meminfo)
 avail=$(awk '/MemAvailable/{printf "%d", $2/1048576}' /proc/meminfo)
 [ "$mem" -ge 14 ] && ok "RAM total ${mem} GiB (mínimo 14, recomendado 16)" || no "RAM total ${mem} GiB: hacen falta al menos 14"
