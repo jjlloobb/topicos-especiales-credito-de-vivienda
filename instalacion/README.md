@@ -40,6 +40,7 @@ Los guiones se ejecutan desde la raíz del clon, por ejemplo `bash instalacion/0
 | Requisito | Valor |
 |---|---|
 | Sistema | Linux con **Docker Engine nativo** (`docker-ce`); no Docker Desktop salvo en una máquina de más de 16 GiB, ni el Docker de snap, ni Podman sin root |
+| CPU | **6 hilos como mínimo, 8 recomendados.** Los pods de cada nodo de trabajo piden unos 4,7 núcleos, y cada nodo de kind ve los hilos de la máquina: con menos, quedan pods en `Pending` |
 | Memoria | **14 GiB como mínimo, 16 GiB recomendados**; 8 GiB disponibles al instalar |
 | Disco | Unos **70 GB libres** |
 | Red | Internet durante la instalación |
@@ -114,6 +115,7 @@ Empieza **sin datos**: sin casos, sin decisiones, sin historial de métricas y c
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
+| Pods en `Pending` con `Insufficient cpu` | La máquina tiene menos de 6 hilos | Hace falta una máquina con más CPU; no se puede compensar con memoria |
 | Pods en `ImagePullBackOff` | Un digest no está en tu registro | Con el archivo no debería pasar; comprueba que el paso 4 contó 26 repositorios |
 | `linkerd-cni` falla con `too many open files` | Faltan los límites de `inotify` | Sección «La máquina» |
 | `kubectl` lento, sondas que fallan, pods reiniciados | Falta memoria o CPU | Cierra programas; en un portátil, un cargador de poca potencia puede bajar la CPU |

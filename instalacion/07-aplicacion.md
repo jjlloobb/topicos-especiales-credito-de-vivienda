@@ -20,12 +20,21 @@ source ../instalacion/entorno.sh
 2. **El paquete del modelo de referencia** (no está en Git; sale igual de los datos sintéticos):
 
    ```bash
-   make -C reference-model release      # deja reference-model/.out/
+   make -C reference-model release          # deja reference-model/.out/
+   make -C reference-model verify-release   # comprueba el paquete; lo pide la guía de gobierno
    ```
+
+   La política normativa sintética vale desde el 1 de enero de 2026 y no tiene fecha de fin: no caduca.
 
 3. **La bóveda, la imagen de la herramienta y las funciones** las prepara `entorno.sh` (arriba): es el bloque de F0, pasos 8 y 9, de `paso-18-kind.md`. Con el registro importado, la imagen `localhost:5001/vectra/system-verification` ya está.
 
-4. **El clon de promoción** (F0, paso 11): un segundo clon **de tu fork**, sin cambios locales, donde `promotion-tool` abre los pull request. En ese clon también corre `gh repo set-default <tu-usuario>/topicos-especiales-credito-de-vivienda`.
+4. **El clon de promoción** (F0, paso 11): un segundo clon **de tu fork**, sin cambios locales y en una rama basada en `main`, donde `promotion-tool` abre los pull request. En ese clon también corre `gh repo set-default <tu-usuario>/topicos-especiales-credito-de-vivienda`. `promotion-tool` exige **commits firmados** y `gh` autenticado ([`00-instalar-prerrequisitos.md`](00-instalar-prerrequisitos.md), al final).
+
+5. **Las credenciales de los usuarios en la terminal**, antes de los pasos de gobierno de 7.2 (los `token.sh` de la guía de gobierno las leen):
+
+   ```bash
+   source "${VECTRA_E2E_KEYS_DIR:-${XDG_RUNTIME_DIR:-/tmp}/vectra-e2e-keys}/env"
+   ```
 
 ## 7.2 Las unidades, en este orden (F2)
 
