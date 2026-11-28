@@ -2,11 +2,11 @@
 
 Con la plataforma sana (paso 6), este paso despliega las unidades de Vectra Risk y comprueba el flujo de punta a punta. **No es un guion** porque tiene pasos que hace una persona con un rol: aprobar la política activa y validar y promover el modelo de referencia. Es la parte F0 a F4 de [`system-verification/docs/paso-18-kind.md`](../vectra-risk/system-verification/docs/paso-18-kind.md), con lo que cambia en una instalación desde un fork.
 
-Todas las órdenes corren desde `vectra-risk/`, con las funciones `sync` y `k` cargadas:
+Todas las órdenes corren desde `vectra-risk/`. Prepara la terminal con [`entorno.sh`](entorno.sh), que deja disponibles `sync`, `k`, `vv`, `humo` y `vectra-verification`, abre el port-forward de la bóveda y toma la imagen de la herramienta por digest (repítelo en cada terminal nueva, y después de 7.1.2):
 
 ```bash
 cd vectra-risk
-source ../instalacion/lib.sh
+source ../instalacion/entorno.sh
 ```
 
 ## 7.1 Preparación (F0, pasos 5 a 11)
@@ -23,22 +23,9 @@ source ../instalacion/lib.sh
    make -C reference-model release      # deja reference-model/.out/
    ```
 
-3. **La bóveda desde la estación.** En una terminal que se queda abierta:
+3. **La bóveda, la imagen de la herramienta y las funciones** las prepara `entorno.sh` (arriba): es el bloque de F0, pasos 8 y 9, de `paso-18-kind.md`. Con el registro importado, la imagen `localhost:5001/vectra/system-verification` ya está.
 
-   ```bash
-   kubectl --context kind-vectra port-forward -n vault --address=127.0.0.1 pod/vault-0 8200:8200
-   ```
-
-   y en la terminal de trabajo `export VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=root` (el token de desarrollo de kind está escrito en `platform/operators/vault-kind.yaml`; en kind no es un secreto).
-
-4. **La imagen de la herramienta de verificación ya está en el registro importado.** Toma su digest y prepara la función `vv` como dice F0, paso 9, de `paso-18-kind.md`:
-
-   ```bash
-   docker pull localhost:5001/vectra/system-verification:dev
-   export VERIFICATION_IMAGE="$(docker inspect --format '{{index .RepoDigests 0}}' localhost:5001/vectra/system-verification:dev)"
-   ```
-
-5. **El clon de promoción** (F0, paso 11): un segundo clon **de tu fork**, sin cambios locales, donde `promotion-tool` abre los pull request. En ese clon también corre `gh repo set-default <tu-usuario>/topicos-especiales-credito-de-vivienda`.
+4. **El clon de promoción** (F0, paso 11): un segundo clon **de tu fork**, sin cambios locales, donde `promotion-tool` abre los pull request. En ese clon también corre `gh repo set-default <tu-usuario>/topicos-especiales-credito-de-vivienda`.
 
 ## 7.2 Las unidades, en este orden (F2)
 
@@ -68,7 +55,7 @@ humo login                                     # los cinco usuarios por el gatew
 humo consola                                   # la consola en un navegador sin interfaz
 ```
 
-`humo` es la función de F0, paso 9. Espera 30 s entre dos órdenes que usen el mismo usuario: el código TOTP no se reusa y un rechazo cuenta para el bloqueo.
+`humo` la define `entorno.sh`. Espera 30 s entre dos órdenes que usen el mismo usuario: el código TOTP no se reusa y un rechazo cuenta para el bloqueo.
 
 ## 7.4 El flujo base (F4): la prueba de que funciona
 
