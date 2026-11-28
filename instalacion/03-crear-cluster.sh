@@ -24,12 +24,18 @@ say "Calico"
 k apply --server-side -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.0/manifests/calico.yaml
 k wait --for=condition=Ready node --all --timeout=300s
 
-if command -v sonobuoy >/dev/null 2>&1; then
-  say "Conformidad de NetworkPolicy con sonobuoy (tarda varios minutos)"
-  sonobuoy run --context "$KCTX" --e2e-focus NetworkPolicy --wait
-  sonobuoy delete --context "$KCTX" --wait
-else
+# Prueba opcional de conformidad del CNI. Solo en un clúster recién creado: con Kyverno instalado (paso 6), su política
+# contra comodines en RBAC rechaza el ClusterRole de sonobuoy. Si falla, se informa y se sigue; no deja nada creado.
+if ! command -v sonobuoy >/dev/null 2>&1; then
   echo "sonobuoy no está instalado: se salta la prueba de conformidad (opcional)"
+elif k get namespace kyverno >/dev/null 2>&1; then
+  echo "Kyverno ya está instalado: se salta sonobuoy (su política lo rechazaría)"
+else
+  say "Conformidad de NetworkPolicy con sonobuoy (tarda varios minutos)"
+  if ! sonobuoy run --context "$KCTX" --e2e-focus NetworkPolicy --wait; then
+    echo "aviso: sonobuoy falló; la prueba es opcional y se sigue"
+  fi
+  sonobuoy delete --context "$KCTX" --wait || true
 fi
 k get nodes
 echo "Listo. Sigue con 04-importar-registro.sh."
